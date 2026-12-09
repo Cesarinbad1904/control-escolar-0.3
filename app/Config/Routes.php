@@ -189,3 +189,50 @@ $routes->group('docentes', ['namespace' => 'App\Controllers\Docentes',
 
 });
 // ==========================================================================
+
+
+// =========================================================================
+// MÓDULO DE CONTROL DE PAGOS / TESORERÍA
+// =========================================================================
+
+// Acceso público (login / autenticación / cierre de sesión)
+$routes->get('pagos/login', 'Pagos\AuthController::login');
+$routes->post('pagos/autenticar', 'Pagos\AuthController::autenticar');
+$routes->get('pagos/logout', 'Pagos\AuthController::logout');
+
+// Rutas protegidas del módulo de pagos
+$routes->group('pagos', ['filter' => 'pagosAuth'], static function ($routes) {
+
+    // Panel principal (resumen del día, mes y ciclo)
+    $routes->get('/', 'Pagos\DashboardController::index');
+    $routes->get('dashboard', 'Pagos\DashboardController::index');
+
+    // Catálogo de conceptos de pago (cooperación, inglés, computación, libros, uniformes...)
+    $routes->get('conceptos', 'Pagos\ConceptosController::index');
+    $routes->post('conceptos/guardar', 'Pagos\ConceptosController::guardar');
+    $routes->post('conceptos/actualizar/(:num)', 'Pagos\ConceptosController::actualizar/$1');
+    $routes->post('conceptos/estado/(:num)', 'Pagos\ConceptosController::cambiarEstado/$1');
+    $routes->post('conceptos/eliminar/(:num)', 'Pagos\ConceptosController::eliminar/$1');
+
+    // Cobro a alumnos, asignación de cargos y pagos parciales
+    $routes->get('cobrar', 'Pagos\CobrosController::index');
+    $routes->get('cobrar/alumno/(:num)', 'Pagos\CobrosController::alumno/$1');
+    $routes->post('cobrar/asignar-concepto', 'Pagos\CobrosController::asignarConcepto');
+    $routes->post('cobrar/asignar-masivo', 'Pagos\CobrosController::asignarMasivo');
+    $routes->post('cobrar/registrar-abono', 'Pagos\CobrosController::registrarAbono');
+
+    // Emisión automática y reimpresión de recibos
+    $routes->get('recibo/(:num)', 'Pagos\RecibosController::ver/$1');
+    $routes->get('recibo/(:num)/pdf', 'Pagos\RecibosController::pdf/$1');
+
+    // Consultas y reportes (por grupo, escuela/ciclo, concepto, tipo de pago, fecha, mes)
+    $routes->get('consultas', 'Pagos\ConsultasController::index');
+    $routes->get('consultas/exportar-csv', 'Pagos\ConsultasController::exportarCsv');
+
+    // Administración de usuarios del módulo de pagos
+    $routes->get('usuarios', 'Pagos\UsuariosController::index');
+    $routes->post('usuarios/guardar', 'Pagos\UsuariosController::guardar');
+    $routes->post('usuarios/actualizar/(:num)', 'Pagos\UsuariosController::actualizar/$1');
+    $routes->post('usuarios/estado/(:num)', 'Pagos\UsuariosController::cambiarEstado/$1');
+});
+

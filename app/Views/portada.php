@@ -144,6 +144,39 @@
                 </div>
             </div>
 
+
+            
+            <!-- TARJETA 4: CONTROL DE PAGOS / COBROS -->
+        <div class="card bg-base-100 shadow-md border border-base-200 hover:border-amber-500 hover:shadow-xl transition-all duration-200">
+            <div class="card-body p-7 flex flex-col justify-between">
+                <div>
+                    <div class="w-14 h-14 rounded-2xl bg-amber-500/10 text-amber-600 flex items-center justify-center mb-5">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
+                        </svg>
+                    </div>
+                    <span class="badge bg-amber-500/15 text-amber-700 border-amber-300 badge-sm font-semibold mb-2">Tesorería y Cobros</span>
+                    <h2 class="card-title text-xl font-bold text-base-content mb-2">
+                        Control de Pagos
+                    </h2>
+                    <p class="text-sm text-base-content/70 leading-relaxed">
+                        Registra cuotas y abonos parciales por concepto, emite recibos con folio y consulta reportes por grupo, fecha o método de pago.
+                    </p>
+                </div>
+
+                <div class="card-actions mt-6 pt-4 border-t border-base-200">
+                    <?php $rutaPagos = (session()->get('pagos_logged_in') && session()->get('rol') === 'pagos') ? 'pagos/dashboard' : 'pagos/login'; ?>
+                    <a href="<?= base_url($rutaPagos) ?>" class="btn bg-amber-600 hover:bg-amber-700 text-white border-none w-full gap-2">
+                        <?= session()->get('pagos_logged_in') ? 'Ir a Control de Pagos' : 'Acceso a Cobros' ?>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
+                        </svg>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+
         </div>
     </main>
 

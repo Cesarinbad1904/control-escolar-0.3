@@ -36,6 +36,7 @@ class Filters extends BaseFilters
         'performance'   => PerformanceMetrics::class,
         'docenteAuth' => \App\Filters\DocenteAuthFilter::class,
         'direccionAuth' => \App\Filters\DireccionAuthFilter::class,
+        'pagosAuth'     => \App\Filters\PagosAuthFilter::class,
     ];
 
     /**
