@@ -45,6 +45,8 @@ class PagosSeeder extends Seeder
                 'descripcion' => 'Cuota de taller de computación del ciclo escolar',
                 'monto_base'  => 350.00,
             ],
+            
+            /*
             [
                 'nombre'      => 'INGLÉS',
                 'descripcion' => 'Cuota de clase de inglés del ciclo escolar',
@@ -60,6 +62,7 @@ class PagosSeeder extends Seeder
                 'descripcion' => 'Uniforme escolar oficial',
                 'monto_base'  => 600.00,
             ],
+            */
         ];
 
         $builderConceptos = $db->table('conceptos_pago');
