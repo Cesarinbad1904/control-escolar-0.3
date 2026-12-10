@@ -155,12 +155,12 @@
                             <path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
                         </svg>
                     </div>
-                    <span class="badge bg-amber-500/15 text-amber-700 border-amber-300 badge-sm font-semibold mb-2">Tesorería y Cobros</span>
+                    <span class="badge bg-amber-500/15 text-amber-700 border-amber-300 badge-sm font-semibold mb-2">Tesorería <!-- y Cobros --></span>
                     <h2 class="card-title text-xl font-bold text-base-content mb-2">
                         Control de Pagos
                     </h2>
                     <p class="text-sm text-base-content/70 leading-relaxed">
-                        Registra cuotas y abonos parciales por concepto, emite recibos con folio y consulta reportes por grupo, fecha o método de pago.
+                        <!--Registra cuotas y abonos parciales por concepto, emite recibos con folio y consulta reportes por grupo, fecha o método de pago.-->
                     </p>
                 </div>
 

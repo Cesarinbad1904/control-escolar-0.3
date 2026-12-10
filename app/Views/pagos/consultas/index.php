@@ -66,8 +66,16 @@ $queryString = http_build_query(array_filter($filtros, static fn($v) => $v !== '
 
                 <div class="form-control">
                     <label class="label py-1"><span class="label-text text-xs font-semibold">Grupo</span></label>
-                    <input type="text" name="grupo" value="<?= esc($filtros['grupo'] ?? '') ?>" placeholder="Ej. A, B, sin asignar" class="input input-bordered input-sm w-full">
+                    <select name="grupo" class="select select-bordered select-sm w-full">
+                        <option value="">Todos</option>
+                        <?php foreach (['A', 'B', 'C', 'D', 'E', 'F'] as $grp): ?>
+                            <option value="<?= $grp ?>" <?= (strtoupper($filtros['grupo'] ?? '') === $grp) ? 'selected' : '' ?>>
+                                Grupo "<?= $grp ?>"
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
                 </div>
+
 
                 <div class="form-control">
                     <label class="label py-1"><span class="label-text text-xs font-semibold">Concepto</span></label>

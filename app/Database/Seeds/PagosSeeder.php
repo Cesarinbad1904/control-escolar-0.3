@@ -8,23 +8,49 @@ class PagosSeeder extends Seeder
 {
     public function run()
     {
-        $db = \Config\Database::connect();
+        $db    = \Config\Database::connect();
+        $ahora = date('Y-m-d H:i:s');
 
-        // 1. Crear usuario administrador de pagos inicial si no existe
-        $usuarioExiste = $db->table('usuarios_pagos')
-                            ->where('usuario', 'admin_pagos')
-                            ->countAllResults();
-
-        if ($usuarioExiste === 0) {
-            $db->table('usuarios_pagos')->insert([
-                'nombre'     => 'ENCARGADO DE TESORERÍA',
+        // 1. Catálogo de usuarios iniciales del módulo de pagos
+        $usuariosPagos = [
+            [
+                'nombre'     => 'SUPERUSUARIO DE PAGOS',
                 'cargo'      => 'ADMINISTRADOR DE PAGOS',
                 'usuario'    => 'admin_pagos',
                 'password'   => password_hash('123456', PASSWORD_DEFAULT),
                 'activo'     => 'SI',
-                'created_at' => date('Y-m-d H:i:s'),
-                'updated_at' => date('Y-m-d H:i:s'),
-            ]);
+                'created_at' => $ahora,
+                'updated_at' => $ahora,
+            ],
+            [
+                'nombre'     => 'ENCARGADO DE TESORERÍA',
+                'cargo'      => 'TESORERO(A)',
+                'usuario'    => 'tesoreria',
+                'password'   => password_hash('123456', PASSWORD_DEFAULT),
+                'activo'     => 'SI',
+                'created_at' => $ahora,
+                'updated_at' => $ahora,
+            ],
+            [
+                'nombre'     => 'AUXILIAR DE CAJA',
+                'cargo'      => 'CAJERO(A)',
+                'usuario'    => 'caja',
+                'password'   => password_hash('123456', PASSWORD_DEFAULT),
+                'activo'     => 'SI',
+                'created_at' => $ahora,
+                'updated_at' => $ahora,
+            ],
+        ];
+
+        $builderUsuarios = $db->table('usuarios_pagos');
+
+        foreach ($usuariosPagos as $usuario) {
+            $existe = $builderUsuarios->where('usuario', $usuario['usuario'])
+                                      ->countAllResults();
+
+            if ($existe === 0) {
+                $builderUsuarios->insert($usuario);
+            }
         }
 
         // 2. Obtener ciclo escolar actual desde la tabla escuela
@@ -79,8 +105,8 @@ class PagosSeeder extends Seeder
                     'descripcion'   => $concepto['descripcion'],
                     'monto_base'    => $concepto['monto_base'],
                     'activo'        => 'SI',
-                    'created_at'    => date('Y-m-d H:i:s'),
-                    'updated_at'    => date('Y-m-d H:i:s'),
+                    'created_at'    => $ahora,
+                    'updated_at'    => $ahora,
                 ]);
             }
         }

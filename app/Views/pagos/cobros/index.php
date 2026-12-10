@@ -121,7 +121,7 @@
                                 <tr>
                                     <td class="font-mono text-xs"><?= esc($al->curp) ?></td>
                                     <td class="font-semibold"><?= esc($nombreCompleto) ?></td>
-                                    <td><?= esc($al->grado) ?>° · <span class="badge badge-ghost badge-xs"><?= esc($al->grupo) ?></span></td>
+                                    <td class="font-mono text-sm"><?= esc($al->grado) ?>° · <span class="badge badge-ghost badge-sm"><?= esc($al->grupo) ?></span></td>
                                     <td>
                                         <?php if ($esBaja): ?>
                                             <span class="badge badge-error badge-outline badge-xs">BAJA</span>
