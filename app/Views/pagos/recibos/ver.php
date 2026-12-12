@@ -118,6 +118,21 @@ $nombreAlumno = trim(
                 </div>
             <?php endif; ?>
 
+
+            <?php if (($recibo->estatus ?? 'ACTIVO') === 'CANCELADO'): ?>
+                <div role="alert" class="alert alert-error text-sm">
+                    <div>
+                        <p class="font-bold">RECIBO CANCELADO</p>
+                        <p class="text-xs">Motivo: <?= esc($recibo->motivo_cancelacion ?? 'Sin especificar') ?></p>
+                    </div>
+                </div>
+            <?php else: ?>
+                <button type="button" class="btn btn-outline btn-error btn-sm" onclick="document.getElementById('modal_cancelar_recibo').showModal()">
+                    Cancelar recibo
+                </button>
+            <?php endif; ?>
+
+
             <div class="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-2 text-xs text-base-content/60 pt-3 border-t border-base-200">
                 <span>Atendió: <strong><?= esc($recibo->cobrado_por ?? 'Tesorería') ?></strong></span>
                 <span>Comprobante generado por el Sistema de Control Escolar</span>
@@ -125,5 +140,44 @@ $nombreAlumno = trim(
         </div>
     </div>
 </div>
+
+
+<dialog id="modal_cancelar_recibo" class="modal">
+    <div class="modal-box">
+        <h3 class="font-bold text-lg text-error mb-2">Cancelar recibo <?= esc($recibo->folio) ?></h3>
+        <p class="text-xs text-base-content/70 mb-3">
+            El recibo quedará marcado como <strong>CANCELADO</strong> y el monto de <strong>$<?= number_format((float) $recibo->monto, 2) ?></strong> volverá al saldo pendiente de la cuenta del alumno.
+        </p>
+
+        <form action="<?= base_url('pagos/recibo/cancelar/' . $recibo->id_pago) ?>" method="post" class="space-y-3">
+            <?= csrf_field() ?>
+
+            <div class="form-control">
+                <label class="label" for="motivo_cancelacion">
+                    <span class="label-text font-medium">Motivo de cancelación *</span>
+                </label>
+                <textarea
+                    id="motivo_cancelacion"
+                    name="motivo_cancelacion"
+                    rows="3"
+                    minlength="5"
+                    maxlength="255"
+                    placeholder="Ej. Error en el monto capturado, pago duplicado o devolución..."
+                    class="textarea textarea-bordered w-full text-sm"
+                    required
+                ></textarea>
+            </div>
+
+            <div class="modal-action">
+                <button type="button" class="btn btn-ghost btn-sm" onclick="document.getElementById('modal_cancelar_recibo').close()">
+                    Cerrar
+                </button>
+                <button type="submit" class="btn btn-error btn-sm text-white">
+                    Confirmar cancelación
+                </button>
+            </div>
+        </form>
+    </div>
+</dialog>
 
 <?= $this->endSection() ?>

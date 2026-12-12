@@ -224,10 +224,14 @@ $routes->group('pagos', ['filter' => 'pagosAuth'], static function ($routes) {
     // Emisión automática y reimpresión de recibos
     $routes->get('recibo/(:num)', 'Pagos\RecibosController::ver/$1');
     $routes->get('recibo/(:num)/pdf', 'Pagos\RecibosController::pdf/$1');
+    $routes->post('recibo/cancelar/(:num)', 'Pagos\RecibosController::cancelar/$1');
 
     // Consultas y reportes (por grupo, escuela/ciclo, concepto, tipo de pago, fecha, mes)
     $routes->get('consultas', 'Pagos\ConsultasController::index');
     $routes->get('consultas/exportar-csv', 'Pagos\ConsultasController::exportarCsv');
+
+    $routes->get('consultas/cartera', 'Pagos\ConsultasController::cartera');
+    $routes->get('consultas/cartera/exportar-csv', 'Pagos\ConsultasController::carteraExportarCsv');
 
     // Administración de usuarios del módulo de pagos
     $routes->get('usuarios', 'Pagos\UsuariosController::index');

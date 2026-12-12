@@ -63,6 +63,27 @@ class PagosRecibos extends Migration
                 'constraint' => 255,
                 'null'       => true,
             ],
+            'estatus' => [
+                'type'       => 'ENUM',
+                'constraint' => ['ACTIVO', 'CANCELADO'],
+                'default'    => 'ACTIVO',
+                'null'       => false,
+            ],
+            'motivo_cancelacion' => [
+                'type'       => 'VARCHAR',
+                'constraint' => 255,
+                'null'       => true,
+            ],
+            'fecha_cancelacion' => [
+                'type' => 'DATETIME',
+                'null' => true,
+            ],
+            'cancelado_por' => [
+                'type'       => 'SMALLINT',
+                'constraint' => 5,
+                'unsigned'   => true,
+                'null'       => true,
+            ],
             'created_at' => [
                 'type' => 'DATETIME',
                 'null' => true,
@@ -72,9 +93,11 @@ class PagosRecibos extends Migration
         $this->forge->addKey('id_pago', true);
         $this->forge->addUniqueKey('folio');
         $this->forge->addKey('fecha_pago');
+        $this->forge->addKey('estatus');
         $this->forge->addForeignKey('id_cuenta', 'cuentas_alumnos', 'id_cuenta', 'CASCADE', 'CASCADE');
         $this->forge->addForeignKey('id_alumno', 'alumnos_inscritos', 'id_alumno', 'CASCADE', 'CASCADE');
         $this->forge->addForeignKey('id_usuario_pago', 'usuarios_pagos', 'id_usuario_pago', 'SET NULL', 'CASCADE');
+        $this->forge->addForeignKey('cancelado_por', 'usuarios_pagos', 'id_usuario_pago', 'SET NULL', 'CASCADE');
         $this->forge->createTable('pagos_recibos');
     }
 

@@ -4,6 +4,7 @@ $nombreAlumno = trim(
     ($recibo->segundo_apellido_alumno ?? '') . ' ' .
     ($recibo->nombre_alumno ?? '')
 );
+$estaCancelado = (($recibo->estatus ?? 'ACTIVO') === 'CANCELADO');
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -19,7 +20,7 @@ $nombreAlumno = trim(
         }
         .header-table {
             width: 100%;
-            border-bottom: 2px solid #d97706;
+            border-bottom: 2px solid <?= $estaCancelado ? '#dc2626' : '#d97706' ?>;
             padding-bottom: 10px;
             margin-bottom: 14px;
         }
@@ -38,7 +39,35 @@ $nombreAlumno = trim(
         .folio {
             font-size: 14px;
             font-weight: bold;
-            color: #b45309;
+            color: <?= $estaCancelado ? '#b91c1c' : '#b45309' ?>;
+        }
+        .badge-estado {
+            display: inline-block;
+            padding: 2px 7px;
+            font-size: 9px;
+            font-weight: bold;
+            border-radius: 4px;
+            margin-top: 4px;
+        }
+        .badge-cancelado {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+        .badge-activo {
+            background: #dcfce7;
+            color: #166534;
+            border: 1px solid #86efac;
+        }
+        .alerta-cancelado {
+            background: #fef2f2;
+            border: 1px solid #fca5a5;
+            border-left: 4px solid #dc2626;
+            color: #7f1d1d;
+            padding: 9px 12px;
+            border-radius: 4px;
+            margin-bottom: 14px;
+            font-size: 10px;
         }
         .info-box {
             background: #f9fafb;
@@ -67,6 +96,10 @@ $nombreAlumno = trim(
         }
         .text-right {
             text-align: right;
+        }
+        .tachado {
+            text-decoration: line-through;
+            color: #9ca3af;
         }
         .monto-destacado {
             font-size: 13px;
@@ -108,11 +141,35 @@ $nombreAlumno = trim(
             </td>
             <td class="folio-box">
                 <div class="muted">RECIBO OFICIAL DE PAGO</div>
-                <div class="folio"><?= esc($recibo->folio) ?></div>
-                <div class="muted">Fecha de pago: <strong><?= esc($recibo->fecha_pago) ?></strong></div>
+                <div class="folio <?= $estaCancelado ? 'tachado' : '' ?>"><?= esc($recibo->folio) ?></div>
+                <div>
+                    <span class="badge-estado <?= $estaCancelado ? 'badge-cancelado' : 'badge-activo' ?>">
+                        <?= $estaCancelado ? 'RECIBO CANCELADO' : 'ACTIVO' ?>
+                    </span>
+                </div>
+                <div class="muted" style="margin-top: 4px;">Fecha de pago: <strong><?= esc($recibo->fecha_pago) ?></strong></div>
             </td>
         </tr>
     </table>
+
+    <?php if ($estaCancelado): ?>
+        <div class="alerta-cancelado">
+            <div><strong>COMPROBANTE CANCELADO — SIN VALIDEZ PARA INGRESO EN CAJA</strong></div>
+            <div style="margin-top: 3px;">
+                <strong>Motivo:</strong> <?= esc($recibo->motivo_cancelacion ?? 'Sin motivo especificado') ?>
+            </div>
+            <?php if (!empty($recibo->fecha_cancelacion) || !empty($recibo->cancelado_por_nombre)): ?>
+                <div class="muted" style="color: #991b1b; margin-top: 2px;">
+                    <?php if (!empty($recibo->fecha_cancelacion)): ?>
+                        Fecha de cancelación: <?= esc($recibo->fecha_cancelacion) ?>
+                    <?php endif; ?>
+                    <?php if (!empty($recibo->cancelado_por_nombre)): ?>
+                        &bull; Cancelado por: <?= esc($recibo->cancelado_por_nombre) ?>
+                    <?php endif; ?>
+                </div>
+            <?php endif; ?>
+        </div>
+    <?php endif; ?>
 
     <div class="info-box">
         <table class="info-table">
@@ -141,7 +198,9 @@ $nombreAlumno = trim(
                 <td><strong><?= esc($recibo->concepto_nombre) ?></strong></td>
                 <td><?= esc($recibo->metodo_pago) ?></td>
                 <td><?= esc($recibo->referencia ?? '—') ?></td>
-                <td class="text-right monto-destacado">$<?= number_format((float) $recibo->monto, 2) ?></td>
+                <td class="text-right <?= $estaCancelado ? 'tachado' : 'monto-destacado' ?>">
+                    $<?= number_format((float) $recibo->monto, 2) ?>
+                </td>
             </tr>
         </tbody>
     </table>
@@ -149,7 +208,7 @@ $nombreAlumno = trim(
     <table class="resumen-table">
         <tr>
             <td><strong>Monto total del concepto:</strong> $<?= number_format((float) $recibo->monto_total, 2) ?></td>
-            <td><strong>Total abonado:</strong> $<?= number_format((float) $recibo->monto_abonado, 2) ?></td>
+            <td><strong>Total abonado vigente:</strong> $<?= number_format((float) $recibo->monto_abonado, 2) ?></td>
             <td class="text-right"><strong>Saldo pendiente:</strong> $<?= number_format((float) $recibo->saldo_pendiente, 2) ?></td>
         </tr>
     </table>

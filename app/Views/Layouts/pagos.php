@@ -3,6 +3,13 @@ $uriActual          = uri_string();
 $nombreUsuarioPagos = session()->get('pagos_nombre') ?? 'Encargado de Pagos';
 $cargoUsuarioPagos  = session()->get('pagos_cargo') ?? 'TESORERÍA / COBROS';
 $usuarioLoginPagos  = session()->get('pagos_usuario') ?? '';
+
+$activoDashboard = str_starts_with($uriActual, 'pagos/dashboard') || $uriActual === 'pagos';
+$activoCobrar    = str_starts_with($uriActual, 'pagos/cobrar');
+$activoConceptos = str_starts_with($uriActual, 'pagos/conceptos');
+$activoCartera   = str_starts_with($uriActual, 'pagos/consultas/cartera');
+$activoConsultas = str_starts_with($uriActual, 'pagos/consultas') && !$activoCartera;
+$activoUsuarios  = str_starts_with($uriActual, 'pagos/usuarios');
 ?>
 <!DOCTYPE html>
 <html lang="es" data-theme="light">
@@ -70,7 +77,7 @@ $usuarioLoginPagos  = session()->get('pagos_usuario') ?? '';
                     <input type="checkbox" id="toggle_tema_pagos" onchange="cambiarTemaPagos(this)" />
                     <!-- Heroicon: sun -->
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor" class="swap-off w-5 h-5">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386-1.591 1.591M21 12h-2.25m-.386 6.364-1.591-1.591M12 18.75V21m-4.773-4.227-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386-1.591 1.591M21 12h-2.25m-.386 6.364-1.591 1.591M12 18.75V21m-4.773-4.227-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z" />
                     </svg>
                     <!-- Heroicon: moon -->
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor" class="swap-on w-5 h-5">
@@ -131,7 +138,6 @@ $usuarioLoginPagos  = session()->get('pagos_usuario') ?? '';
                     </li>
 
                     <li>
-                        <?php $activoDashboard = str_starts_with($uriActual, 'pagos/dashboard') || $uriActual === 'pagos'; ?>
                         <a href="<?= base_url('pagos/dashboard') ?>"
                            class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors <?= $activoDashboard ? 'bg-amber-500 text-neutral-950 font-semibold shadow-xs' : 'text-neutral-content/80 hover:bg-neutral-content/10 hover:text-neutral-content' ?>">
                             <!-- Heroicon: squares-2x2 -->
@@ -143,7 +149,6 @@ $usuarioLoginPagos  = session()->get('pagos_usuario') ?? '';
                     </li>
 
                     <li>
-                        <?php $activoCobrar = str_starts_with($uriActual, 'pagos/cobrar'); ?>
                         <a href="<?= base_url('pagos/cobrar') ?>"
                            class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors <?= $activoCobrar ? 'bg-amber-500 text-neutral-950 font-semibold shadow-xs' : 'text-neutral-content/80 hover:bg-neutral-content/10 hover:text-neutral-content' ?>">
                             <!-- Heroicon: credit-card -->
@@ -155,7 +160,6 @@ $usuarioLoginPagos  = session()->get('pagos_usuario') ?? '';
                     </li>
 
                     <li>
-                        <?php $activoConceptos = str_starts_with($uriActual, 'pagos/conceptos'); ?>
                         <a href="<?= base_url('pagos/conceptos') ?>"
                            class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors <?= $activoConceptos ? 'bg-amber-500 text-neutral-950 font-semibold shadow-xs' : 'text-neutral-content/80 hover:bg-neutral-content/10 hover:text-neutral-content' ?>">
                             <!-- Heroicon: tag -->
@@ -172,7 +176,6 @@ $usuarioLoginPagos  = session()->get('pagos_usuario') ?? '';
                     </li>
 
                     <li>
-                        <?php $activoConsultas = str_starts_with($uriActual, 'pagos/consultas'); ?>
                         <a href="<?= base_url('pagos/consultas') ?>"
                            class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors <?= $activoConsultas ? 'bg-amber-500 text-neutral-950 font-semibold shadow-xs' : 'text-neutral-content/80 hover:bg-neutral-content/10 hover:text-neutral-content' ?>">
                             <!-- Heroicon: document-chart-bar -->
@@ -184,7 +187,17 @@ $usuarioLoginPagos  = session()->get('pagos_usuario') ?? '';
                     </li>
 
                     <li>
-                        <?php $activoUsuarios = str_starts_with($uriActual, 'pagos/usuarios'); ?>
+                        <a href="<?= base_url('pagos/consultas/cartera') ?>"
+                           class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors <?= $activoCartera ? 'bg-amber-500 text-neutral-950 font-semibold shadow-xs' : 'text-neutral-content/80 hover:bg-neutral-content/10 hover:text-neutral-content' ?>">
+                            <!-- Heroicon: banknotes -->
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor" class="w-4 h-4 shrink-0">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18.75a60.07 60.07 0 0 1 15.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 0 1 3 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-.375m1.5-1.5H21a.75.75 0 0 0-.75.75v.75m0 0H3.75m0 0h-.375a1.125 1.125 0 0 1-1.125-1.125V15m1.5 1.5v-.75A.75.75 0 0 0 3 15h-.75M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm3 0h.008v.008H18V10.5Zm-12 0h.008v.008H6V10.5Z" />
+                            </svg>
+                            <span>Cartera y morosidad</span>
+                        </a>
+                    </li>
+
+                    <li>
                         <a href="<?= base_url('pagos/usuarios') ?>"
                            class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors <?= $activoUsuarios ? 'bg-amber-500 text-neutral-950 font-semibold shadow-xs' : 'text-neutral-content/80 hover:bg-neutral-content/10 hover:text-neutral-content' ?>">
                             <!-- Heroicon: users -->

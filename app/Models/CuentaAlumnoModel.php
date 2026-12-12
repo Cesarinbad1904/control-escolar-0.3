@@ -48,4 +48,41 @@ class CuentaAlumnoModel extends Model
                        ->get()
                        ->getResult();
     }
+
+
+    public function recalcularSaldo(int $idCuenta): bool
+{
+    $cuenta = $this->find($idCuenta);
+    if (!$cuenta || $cuenta->estatus === 'CANCELADO') {
+        return false;
+    }
+
+    $db = \Config\Database::connect();
+    $sumaActiva = $db->table('pagos_recibos')
+                     ->selectSum('monto', 'total')
+                     ->where('id_cuenta', $idCuenta)
+                     ->where('estatus', 'ACTIVO')
+                     ->get()
+                     ->getRow()
+                     ->total ?? 0;
+
+    $montoTotal   = round((float) $cuenta->monto_total, 2);
+    $montoAbonado = round((float) $sumaActiva, 2);
+    $saldoPend    = round(max(0, $montoTotal - $montoAbonado), 2);
+
+    if ($montoAbonado <= 0) {
+        $estatus = 'PENDIENTE';
+    } elseif ($saldoPend <= 0) {
+        $estatus = 'PAGADO';
+    } else {
+        $estatus = 'PARCIAL';
+    }
+
+    return (bool) $this->update($idCuenta, [
+        'monto_abonado'   => $montoAbonado,
+        'saldo_pendiente' => $saldoPend,
+        'estatus'         => $estatus,
+    ]);
+    }
+    
 }

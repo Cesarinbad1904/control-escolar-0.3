@@ -22,6 +22,10 @@ class PagoReciboModel extends Model
         'referencia',
         'fecha_pago',
         'observaciones',
+        'estatus',
+        'motivo_cancelacion',
+        'fecha_cancelacion',
+        'cancelado_por',
     ];
 
     protected bool $allowEmptyInserts = false;
@@ -34,7 +38,7 @@ class PagoReciboModel extends Model
     protected $updatedField  = 'updated_at';
 
     /**
-     * Obtiene un recibo completo con datos del alumno, concepto, cuenta y usuario que cobró.
+     * Obtiene un recibo completo con datos del alumno, concepto, cuenta, cobrador y cancelación.
      */
     public function getReciboDetalle(int $idPago): ?object
     {
@@ -52,12 +56,14 @@ class PagoReciboModel extends Model
                 'cuentas_alumnos.saldo_pendiente',
                 'cuentas_alumnos.estatus AS estatus_cuenta',
                 'conceptos_pago.nombre AS concepto_nombre',
-                'usuarios_pagos.nombre AS cobrado_por',
+                'cobrador.nombre AS cobrado_por',
+                'cancelador.nombre AS cancelado_por_nombre',
             ])
             ->join('alumnos_inscritos', 'alumnos_inscritos.id_alumno = pagos_recibos.id_alumno')
             ->join('cuentas_alumnos', 'cuentas_alumnos.id_cuenta = pagos_recibos.id_cuenta')
             ->join('conceptos_pago', 'conceptos_pago.id_concepto = cuentas_alumnos.id_concepto')
-            ->join('usuarios_pagos', 'usuarios_pagos.id_usuario_pago = pagos_recibos.id_usuario_pago', 'left')
+            ->join('usuarios_pagos AS cobrador', 'cobrador.id_usuario_pago = pagos_recibos.id_usuario_pago', 'left')
+            ->join('usuarios_pagos AS cancelador', 'cancelador.id_usuario_pago = pagos_recibos.cancelado_por', 'left')
             ->where('pagos_recibos.id_pago', $idPago)
             ->get()
             ->getRow();
@@ -68,7 +74,7 @@ class PagoReciboModel extends Model
      */
     public function generarSiguienteFolio(?int $anio = null): string
     {
-        $anio   = $anio ?? (int) date('Y');
+        $anio    = $anio ?? (int) date('Y');
         $prefijo = "REC-{$anio}-";
 
         $ultimo = $this->select('folio')
@@ -78,8 +84,8 @@ class PagoReciboModel extends Model
 
         $siguienteNumero = 1;
         if ($ultimo && !empty($ultimo->folio)) {
-            $partes = explode('-', $ultimo->folio);
-            $ultimoNum = (int) end($partes);
+            $partes          = explode('-', $ultimo->folio);
+            $ultimoNum       = (int) end($partes);
             $siguienteNumero = $ultimoNum + 1;
         }
 

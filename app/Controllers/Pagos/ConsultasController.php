@@ -28,6 +28,10 @@ class ConsultasController extends BaseController
         ];
 
         foreach ($pagos as $pago) {
+            if (($pago->estatus ?? 'ACTIVO') !== 'ACTIVO') {
+                continue;
+            }
+
             $monto = (float) $pago->monto;
             $totalRecaudado += $monto;
             if (isset($porMetodo[$pago->metodo_pago])) {
@@ -76,6 +80,7 @@ class ConsultasController extends BaseController
 
         fputcsv($csv, [
             'Folio',
+            'Estatus Recibo',
             'Fecha de Pago',
             'Ciclo Escolar',
             'CURP',
@@ -90,6 +95,9 @@ class ConsultasController extends BaseController
             'Estatus Cuenta',
             'Cobrado Por',
             'Observaciones',
+            'Motivo Cancelación',
+            'Fecha Cancelación',
+            'Cancelado Por',
         ]);
 
         foreach ($pagos as $p) {
@@ -101,6 +109,7 @@ class ConsultasController extends BaseController
 
             fputcsv($csv, [
                 $p->folio,
+                $p->estatus ?? 'ACTIVO',
                 $p->fecha_pago,
                 $p->ciclo_escolar,
                 $p->curp,
@@ -115,6 +124,9 @@ class ConsultasController extends BaseController
                 $p->estatus_cuenta,
                 $p->cobrado_por ?? '',
                 $p->observaciones ?? '',
+                $p->motivo_cancelacion ?? '',
+                $p->fecha_cancelacion ?? '',
+                $p->cancelado_por_nombre ?? '',
             ]);
         }
 
@@ -141,6 +153,7 @@ class ConsultasController extends BaseController
             'grupo'        => trim((string) $this->request->getGet('grupo')),
             'id_concepto'  => trim((string) $this->request->getGet('id_concepto')),
             'metodo_pago'  => trim((string) $this->request->getGet('metodo_pago')),
+            'estatus'      => trim((string) $this->request->getGet('estatus')),      // ACTIVO | CANCELADO | ''
             'mes'          => trim((string) $this->request->getGet('mes')),          // Formato YYYY-MM
             'fecha_inicio' => trim((string) $this->request->getGet('fecha_inicio')), // Formato YYYY-MM-DD
             'fecha_fin'    => trim((string) $this->request->getGet('fecha_fin')),    // Formato YYYY-MM-DD
@@ -160,6 +173,9 @@ class ConsultasController extends BaseController
                 'pagos_recibos.referencia',
                 'pagos_recibos.fecha_pago',
                 'pagos_recibos.observaciones',
+                'pagos_recibos.estatus',
+                'pagos_recibos.motivo_cancelacion',
+                'pagos_recibos.fecha_cancelacion',
                 'alumnos_inscritos.curp',
                 'alumnos_inscritos.nombre_alumno',
                 'alumnos_inscritos.primer_apellido_alumno',
@@ -172,12 +188,14 @@ class ConsultasController extends BaseController
                 'cuentas_alumnos.saldo_pendiente',
                 'cuentas_alumnos.estatus AS estatus_cuenta',
                 'conceptos_pago.nombre AS concepto_nombre',
-                'usuarios_pagos.nombre AS cobrado_por',
+                'cobrador.nombre AS cobrado_por',
+                'cancelador.nombre AS cancelado_por_nombre',
             ])
             ->join('alumnos_inscritos', 'alumnos_inscritos.id_alumno = pagos_recibos.id_alumno')
             ->join('cuentas_alumnos', 'cuentas_alumnos.id_cuenta = pagos_recibos.id_cuenta')
             ->join('conceptos_pago', 'conceptos_pago.id_concepto = cuentas_alumnos.id_concepto')
-            ->join('usuarios_pagos', 'usuarios_pagos.id_usuario_pago = pagos_recibos.id_usuario_pago', 'left');
+            ->join('usuarios_pagos AS cobrador', 'cobrador.id_usuario_pago = pagos_recibos.id_usuario_pago', 'left')
+            ->join('usuarios_pagos AS cancelador', 'cancelador.id_usuario_pago = pagos_recibos.cancelado_por', 'left');
 
         if ($filtros['ciclo'] !== '' && $filtros['ciclo'] !== 'TODOS') {
             $builder->where('cuentas_alumnos.ciclo_escolar', $filtros['ciclo']);
@@ -197,6 +215,10 @@ class ConsultasController extends BaseController
 
         if (in_array($filtros['metodo_pago'], ['EFECTIVO', 'DEPOSITO', 'TRANSFERENCIA'], true)) {
             $builder->where('pagos_recibos.metodo_pago', $filtros['metodo_pago']);
+        }
+
+        if (in_array($filtros['estatus'], ['ACTIVO', 'CANCELADO'], true)) {
+            $builder->where('pagos_recibos.estatus', $filtros['estatus']);
         }
 
         if ($filtros['mes'] !== '' && preg_match('/^\d{4}-\d{2}$/', $filtros['mes'])) {
@@ -228,5 +250,280 @@ class ConsultasController extends BaseController
 
         return $builder->orderBy('pagos_recibos.fecha_pago', 'DESC')
                        ->orderBy('pagos_recibos.id_pago', 'DESC');
+    }
+
+
+
+    public function cartera()
+{
+    $escuelaModel  = new EscuelaModel();
+    $conceptoModel = new ConceptoPagoModel();
+
+    $escuelas = $escuelaModel->orderBy('id_escuela', 'ASC')->get()->getResult();
+    $escuela  = $escuelas[0] ?? null;
+
+    $cicloDefault = $escuela->ciclo_escolar ?? '';
+
+    $filtros = [
+        'id_escuela'    => trim((string) $this->request->getGet('id_escuela')),
+        'ciclo'         => $this->request->getGet('ciclo') !== null ? trim((string) $this->request->getGet('ciclo')) : $cicloDefault,
+        'grado'         => trim((string) $this->request->getGet('grado')),
+        'grupo'         => trim((string) $this->request->getGet('grupo')),
+        'id_concepto'   => trim((string) $this->request->getGet('id_concepto')),
+        'estatus_cuenta'=> trim((string) $this->request->getGet('estatus_cuenta')), // PENDIENTE | PARCIAL | PAGADO | DEUDA (PENDIENTE + PARCIAL)
+        'buscar'        => trim((string) $this->request->getGet('q')),
+    ];
+
+    $db = \Config\Database::connect();
+    $builder = $db->table('cuentas_alumnos ca')
+        ->select([
+            'ca.id_cuenta',
+            'ca.id_alumno',
+            'ca.ciclo_escolar',
+            'ca.monto_total',
+            'ca.monto_abonado',
+            'ca.saldo_pendiente',
+            'ca.estatus',
+            'ca.created_at',
+            'al.curp',
+            'al.nombre_alumno',
+            'al.primer_apellido_alumno',
+            'al.segundo_apellido_alumno',
+            'al.grado',
+            'al.grupo',
+            'cp.nombre AS concepto_nombre',
+        ])
+        ->join('alumnos_inscritos al', 'al.id_alumno = ca.id_alumno')
+        ->join('conceptos_pago cp', 'cp.id_concepto = ca.id_concepto')
+        ->where('ca.estatus !=', 'CANCELADO');
+
+    // Filtros
+    if ($filtros['ciclo'] !== '' && $filtros['ciclo'] !== 'TODOS') {
+        $builder->where('ca.ciclo_escolar', $filtros['ciclo']);
+    }
+    if ($filtros['grado'] !== '') {
+        $builder->where('al.grado', $filtros['grado']);
+    }
+    if ($filtros['grupo'] !== '') {
+        $builder->where('al.grupo', $filtros['grupo']);
+    }
+    if ($filtros['id_concepto'] !== '') {
+        $builder->where('ca.id_concepto', (int) $filtros['id_concepto']);
+    }
+    if ($filtros['estatus_cuenta'] === 'DEUDA') {
+        $builder->whereIn('ca.estatus', ['PENDIENTE', 'PARCIAL']);
+    } elseif (in_array($filtros['estatus_cuenta'], ['PENDIENTE', 'PARCIAL', 'PAGADO'], true)) {
+        $builder->where('ca.estatus', $filtros['estatus_cuenta']);
+    }
+    if ($filtros['buscar'] !== '') {
+        $q = $filtros['buscar'];
+        $builder->groupStart()
+            ->like('al.curp', $q)
+            ->orLike('al.nombre_alumno', $q)
+            ->orLike('al.primer_apellido_alumno', $q)
+            ->orLike('al.segundo_apellido_alumno', $q)
+            ->groupEnd();
+    }
+
+    $cuentas = $builder->orderBy('al.grado', 'ASC')
+                       ->orderBy('al.grupo', 'ASC')
+                       ->orderBy('al.primer_apellido_alumno', 'ASC')
+                       ->get()
+                       ->getResult();
+
+    // Calcular KPIs de cartera
+    $totalAsignado  = 0.0;
+    $totalAbonado   = 0.0;
+    $totalPendiente = 0.0;
+    $sinNingunPago  = 0;
+    $conPagoParcial = 0;
+
+    foreach ($cuentas as $c) {
+        $totalAsignado  += (float) $c->monto_total;
+        $totalAbonado   += (float) $c->monto_abonado;
+        $totalPendiente += (float) $c->saldo_pendiente;
+
+        if ($c->estatus === 'PENDIENTE' && (float)$c->monto_abonado <= 0) {
+            $sinNingunPago++;
+        } elseif ($c->estatus === 'PARCIAL') {
+            $conPagoParcial++;
+        }
+    }
+
+    $conceptos = $conceptoModel->orderBy('ciclo_escolar', 'DESC')
+                               ->orderBy('nombre', 'ASC')
+                               ->get()
+                               ->getResult();
+
+    $ciclos = $conceptoModel->select('ciclo_escolar')
+                            ->distinct()
+                            ->orderBy('ciclo_escolar', 'DESC')
+                            ->get()
+                            ->getResult();
+
+    return view('pagos/consultas/cartera', [
+        'titulo'         => 'Reporte de Cartera y Morosidad por Alumno',
+        'escuela'        => $escuela,
+        'escuelas'       => $escuelas,
+        'ciclos'         => $ciclos,
+        'conceptos'      => $conceptos,
+        'filtros'        => $filtros,
+        'cuentas'        => $cuentas,
+        'totalAsignado'  => $totalAsignado,
+        'totalAbonado'   => $totalAbonado,
+        'totalPendiente' => $totalPendiente,
+        'sinNingunPago'  => $sinNingunPago,
+        'conPagoParcial' => $conPagoParcial,
+    ]);
+}
+
+
+public function carteraExportarCsv()
+    {
+        $escuelaModel = new EscuelaModel();
+        $escuelas     = $escuelaModel->orderBy('id_escuela', 'ASC')->get()->getResult();
+        $escuela      = $escuelas[0] ?? null;
+
+        $filtros = $this->obtenerFiltrosCartera($escuela);
+        $cuentas = $this->construirConsultaCartera($filtros)->get()->getResult();
+
+        $nombreArchivo = 'reporte_cartera_morosidad_' . date('Y-m-d_His') . '.csv';
+
+        $csv = fopen('php://temp', 'r+');
+        // BOM UTF-8 para abrir correctamente con acentos en Excel
+        fwrite($csv, "\xEF\xBB\xBF");
+
+        fputcsv($csv, [
+            'ID Cuenta',
+            'Ciclo Escolar',
+            'CURP',
+            'Alumno',
+            'Grado',
+            'Grupo',
+            'Concepto',
+            'Costo Total',
+            'Total Abonado',
+            'Saldo Pendiente',
+            '% Pagado',
+            'Estatus Cuenta',
+            'Fecha Asignación',
+        ]);
+
+        foreach ($cuentas as $c) {
+            $nombreCompleto = trim(
+                ($c->primer_apellido_alumno ?? '') . ' ' .
+                ($c->segundo_apellido_alumno ?? '') . ' ' .
+                ($c->nombre_alumno ?? '')
+            );
+
+            $montoTotal = (float) ($c->monto_total ?? 0);
+            $abonado    = (float) ($c->monto_abonado ?? 0);
+            $porcentaje = $montoTotal > 0 ? min(100, round(($abonado / $montoTotal) * 100)) : 0;
+
+            fputcsv($csv, [
+                $c->id_cuenta,
+                $c->ciclo_escolar,
+                $c->curp,
+                $nombreCompleto,
+                $c->grado,
+                $c->grupo,
+                $c->concepto_nombre,
+                number_format($montoTotal, 2, '.', ''),
+                number_format($abonado, 2, '.', ''),
+                number_format((float) ($c->saldo_pendiente ?? 0), 2, '.', ''),
+                $porcentaje . '%',
+                $c->estatus,
+                $c->created_at ?? '',
+            ]);
+        }
+
+        rewind($csv);
+        $contenido = (string) stream_get_contents($csv);
+        fclose($csv);
+
+        return $this->response
+            ->setHeader('Content-Type', 'text/csv; charset=UTF-8')
+            ->setHeader('Content-Disposition', 'attachment; filename="' . $nombreArchivo . '"')
+            ->setBody($contenido);
+    }
+
+    private function obtenerFiltrosCartera(?object $escuela): array
+    {
+        $cicloDefault = $escuela->ciclo_escolar ?? '';
+
+        return [
+            'id_escuela'     => trim((string) $this->request->getGet('id_escuela')),
+            'ciclo'          => $this->request->getGet('ciclo') !== null
+                ? trim((string) $this->request->getGet('ciclo'))
+                : $cicloDefault,
+            'grado'          => trim((string) $this->request->getGet('grado')),
+            'grupo'          => trim((string) $this->request->getGet('grupo')),
+            'id_concepto'    => trim((string) $this->request->getGet('id_concepto')),
+            'estatus_cuenta' => trim((string) $this->request->getGet('estatus_cuenta')),
+            'buscar'         => trim((string) $this->request->getGet('q')),
+        ];
+    }
+
+    private function construirConsultaCartera(array $filtros)
+    {
+        $db = \Config\Database::connect();
+
+        $builder = $db->table('cuentas_alumnos ca')
+            ->select([
+                'ca.id_cuenta',
+                'ca.id_alumno',
+                'ca.ciclo_escolar',
+                'ca.monto_total',
+                'ca.monto_abonado',
+                'ca.saldo_pendiente',
+                'ca.estatus',
+                'ca.created_at',
+                'al.curp',
+                'al.nombre_alumno',
+                'al.primer_apellido_alumno',
+                'al.segundo_apellido_alumno',
+                'al.grado',
+                'al.grupo',
+                'cp.nombre AS concepto_nombre',
+            ])
+            ->join('alumnos_inscritos al', 'al.id_alumno = ca.id_alumno')
+            ->join('conceptos_pago cp', 'cp.id_concepto = ca.id_concepto')
+            ->where('ca.estatus !=', 'CANCELADO');
+
+        if ($filtros['ciclo'] !== '' && $filtros['ciclo'] !== 'TODOS') {
+            $builder->where('ca.ciclo_escolar', $filtros['ciclo']);
+        }
+
+        if ($filtros['grado'] !== '') {
+            $builder->where('al.grado', $filtros['grado']);
+        }
+
+        if ($filtros['grupo'] !== '') {
+            $builder->where('al.grupo', strtoupper($filtros['grupo']));
+        }
+
+        if ($filtros['id_concepto'] !== '') {
+            $builder->where('ca.id_concepto', (int) $filtros['id_concepto']);
+        }
+
+        if ($filtros['estatus_cuenta'] === 'DEUDA') {
+            $builder->whereIn('ca.estatus', ['PENDIENTE', 'PARCIAL']);
+        } elseif (in_array($filtros['estatus_cuenta'], ['PENDIENTE', 'PARCIAL', 'PAGADO'], true)) {
+            $builder->where('ca.estatus', $filtros['estatus_cuenta']);
+        }
+
+        if ($filtros['buscar'] !== '') {
+            $q = $filtros['buscar'];
+            $builder->groupStart()
+                ->like('al.curp', $q)
+                ->orLike('al.nombre_alumno', $q)
+                ->orLike('al.primer_apellido_alumno', $q)
+                ->orLike('al.segundo_apellido_alumno', $q)
+                ->groupEnd();
+        }
+
+        return $builder->orderBy('al.grado', 'ASC')
+            ->orderBy('al.grupo', 'ASC')
+            ->orderBy('al.primer_apellido_alumno', 'ASC');
     }
 }

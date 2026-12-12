@@ -174,6 +174,7 @@ $nombreAlumno = trim(
                             <th>Método</th>
                             <th>Referencia</th>
                             <th class="text-right">Monto abonado</th>
+                            <th>Estatus</th>
                             <th>Atendió</th>
                             <th class="text-center">Comprobante</th>
                         </tr>
@@ -181,19 +182,36 @@ $nombreAlumno = trim(
                     <tbody>
                         <?php if (empty($historialPagos)): ?>
                             <tr>
-                                <td colspan="8" class="text-center py-6 text-base-content/60">
+                                <td colspan="9" class="text-center py-6 text-base-content/60">
                                     Aún no hay recibos emitidos para este alumno.
                                 </td>
                             </tr>
                         <?php else: ?>
                             <?php foreach ($historialPagos as $hp): ?>
-                                <tr>
-                                    <td class="font-mono font-semibold"><?= esc($hp->folio) ?></td>
+                                <?php $estaCancelado = (($hp->estatus ?? 'ACTIVO') === 'CANCELADO'); ?>
+                                <tr class="<?= $estaCancelado ? 'opacity-75' : '' ?>">
+                                    <td class="font-mono font-semibold <?= $estaCancelado ? 'line-through text-base-content/60' : '' ?>">
+                                        <?= esc($hp->folio) ?>
+                                    </td>
                                     <td><?= esc($hp->fecha_pago) ?></td>
                                     <td class="font-medium"><?= esc($hp->concepto_nombre) ?></td>
                                     <td><span class="badge badge-outline badge-xs"><?= esc($hp->metodo_pago) ?></span></td>
                                     <td class="font-mono text-xs"><?= esc($hp->referencia ?? '—') ?></td>
-                                    <td class="text-right font-bold text-success">$<?= number_format((float) $hp->monto, 2) ?></td>
+                                    <td class="text-right font-bold <?= $estaCancelado ? 'line-through text-base-content/50' : 'text-success' ?>">
+                                        $<?= number_format((float) $hp->monto, 2) ?>
+                                    </td>
+                                    <td>
+                                        <?php if ($estaCancelado): ?>
+                                            <span class="badge badge-error badge-xs">CANCELADO</span>
+                                            <?php if (!empty($hp->motivo_cancelacion)): ?>
+                                                <div class="text-[11px] text-error/80 max-w-44 truncate" title="<?= esc($hp->motivo_cancelacion) ?>">
+                                                    <?= esc($hp->motivo_cancelacion) ?>
+                                                </div>
+                                            <?php endif; ?>
+                                        <?php else: ?>
+                                            <span class="badge badge-success badge-outline badge-xs">ACTIVO</span>
+                                        <?php endif; ?>
+                                    </td>
                                     <td class="text-xs"><?= esc($hp->cobrado_por ?? 'Sistema') ?></td>
                                     <td class="text-center whitespace-nowrap">
                                         <a href="<?= base_url('pagos/recibo/' . $hp->id_pago) ?>" class="btn btn-ghost btn-xs">Ver</a>
