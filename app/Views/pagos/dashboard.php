@@ -13,8 +13,11 @@
 
         <div class="flex flex-wrap gap-2">
             <a href="<?= base_url('pagos/cobrar') ?>" class="btn btn-primary btn-sm">Registrar Pago / Cobrar</a>
+            <?php if(session()->get('pagos_usuario') === 'root'): ?> 
             <a href="<?= base_url('pagos/conceptos') ?>" class="btn btn-outline btn-sm">Conceptos</a>
+            <?php endif; ?>
             <a href="<?= base_url('pagos/consultas') ?>" class="btn btn-outline btn-sm">Consultas y Reportes</a>
+            <a href="<?= base_url('pagos/consultas/cartera') ?>" class="btn btn-outline btn-sm">Cartera y morosidad</a>
         </div>
     </div>
 

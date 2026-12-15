@@ -8,6 +8,7 @@
       "Segoe UI Symbol", "Noto Color Emoji";
     --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
       "Courier New", monospace;
+    --color-red-50: oklch(97.1% 0.013 17.38);
     --color-amber-100: oklch(96.2% 0.059 95.617);
     --color-amber-300: oklch(87.9% 0.169 91.605);
     --color-amber-500: oklch(76.9% 0.188 70.08);
@@ -37,6 +38,7 @@
     --color-black: #000;
     --color-white: #fff;
     --spacing: 0.25rem;
+    --container-xs: 20rem;
     --container-md: 28rem;
     --container-xl: 36rem;
     --container-2xl: 42rem;
@@ -4907,6 +4909,9 @@
     width: calc(var(--spacing) * 6);
     height: calc(var(--spacing) * 6);
   }
+  .h-1\.5 {
+    height: calc(var(--spacing) * 1.5);
+  }
   .h-2 {
     height: calc(var(--spacing) * 2);
   }
@@ -5054,6 +5059,9 @@
   .max-w-7xl {
     max-width: var(--container-7xl);
   }
+  .max-w-44 {
+    max-width: calc(var(--spacing) * 44);
+  }
   .max-w-\[98\%\] {
     max-width: 98%;
   }
@@ -5065,6 +5073,9 @@
   }
   .max-w-xl {
     max-width: var(--container-xl);
+  }
+  .max-w-xs {
+    max-width: var(--container-xs);
   }
   .min-w-0 {
     min-width: 0px;
@@ -5803,6 +5814,12 @@
       background-color: color-mix(in oklab, var(--color-primary) 15%, transparent);
     }
   }
+  .bg-red-50\/20 {
+    background-color: color-mix(in srgb, oklch(97.1% 0.013 17.38) 20%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      background-color: color-mix(in oklab, var(--color-red-50) 20%, transparent);
+    }
+  }
   .bg-secondary {
     background-color: var(--color-secondary);
   }
@@ -6304,6 +6321,19 @@
       --input-color: var(--color-success);
     }
     @media (hover: hover) {
+      .link-error:hover {
+        color: var(--color-error);
+      }
+      @supports (color: color-mix(in lab, red, red)) {
+        .link-error:hover {
+          color: color-mix(in oklab, var(--color-error) 80%, #000);
+        }
+      }
+    }
+    .link-error {
+      color: var(--color-error);
+    }
+    @media (hover: hover) {
       .link-primary:hover {
         color: var(--color-primary);
       }
@@ -6401,6 +6431,12 @@
   .text-error {
     color: var(--color-error);
   }
+  .text-error\/80 {
+    color: var(--color-error);
+    @supports (color: color-mix(in lab, red, red)) {
+      color: color-mix(in oklab, var(--color-error) 80%, transparent);
+    }
+  }
   .text-gray-600 {
     color: var(--color-gray-600);
   }
@@ -6482,8 +6518,23 @@
   .text-success {
     color: var(--color-success);
   }
+  .text-success\/80 {
+    color: var(--color-success);
+    @supports (color: color-mix(in lab, red, red)) {
+      color: color-mix(in oklab, var(--color-success) 80%, transparent);
+    }
+  }
   .text-warning {
     color: var(--color-warning);
+  }
+  .text-warning-content {
+    color: var(--color-warning-content);
+  }
+  .text-warning-content\/80 {
+    color: var(--color-warning-content);
+    @supports (color: color-mix(in lab, red, red)) {
+      color: color-mix(in oklab, var(--color-warning-content) 80%, transparent);
+    }
   }
   .text-white {
     color: var(--color-white);
@@ -6511,6 +6562,9 @@
       }
     }
   }
+  .line-through {
+    text-decoration-line: line-through;
+  }
   .antialiased {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -6526,6 +6580,9 @@
   }
   .opacity-70 {
     opacity: 70%;
+  }
+  .opacity-75 {
+    opacity: 75%;
   }
   .opacity-80 {
     opacity: 80%;
@@ -7234,8 +7291,8 @@
     .xl\:grid-cols-2 {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-    .xl\:grid-cols-4 {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+    .xl\:grid-cols-5 {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
     }
   }
   @media print {

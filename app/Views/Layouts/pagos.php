@@ -159,6 +159,7 @@ $activoUsuarios  = str_starts_with($uriActual, 'pagos/usuarios');
                         </a>
                     </li>
 
+                    <?php if(session()->get('pagos_usuario') === 'root'): ?> 
                     <li>
                         <a href="<?= base_url('pagos/conceptos') ?>"
                            class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors <?= $activoConceptos ? 'bg-amber-500 text-neutral-950 font-semibold shadow-xs' : 'text-neutral-content/80 hover:bg-neutral-content/10 hover:text-neutral-content' ?>">
@@ -170,6 +171,7 @@ $activoUsuarios  = str_starts_with($uriActual, 'pagos/usuarios');
                             <span>Conceptos de pago</span>
                         </a>
                     </li>
+                    <?php endif; ?>
 
                     <li class="menu-title text-[11px] uppercase tracking-wider text-neutral-content/50 px-3 pt-3">
                         Reportes y Acceso
@@ -197,6 +199,7 @@ $activoUsuarios  = str_starts_with($uriActual, 'pagos/usuarios');
                         </a>
                     </li>
 
+                    <?php if(session()->get('pagos_usuario') === 'root'): ?> 
                     <li>
                         <a href="<?= base_url('pagos/usuarios') ?>"
                            class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors <?= $activoUsuarios ? 'bg-amber-500 text-neutral-950 font-semibold shadow-xs' : 'text-neutral-content/80 hover:bg-neutral-content/10 hover:text-neutral-content' ?>">
@@ -207,6 +210,7 @@ $activoUsuarios  = str_starts_with($uriActual, 'pagos/usuarios');
                             <span>Usuarios de pagos</span>
                         </a>
                     </li>
+                    <?php endif; ?>
                 </ul>
             </div>
 

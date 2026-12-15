@@ -14,16 +14,26 @@ class PagosSeeder extends Seeder
         // 1. Catálogo de usuarios iniciales del módulo de pagos
         $usuariosPagos = [
             [
-                'nombre'     => 'SUPERUSUARIO DE PAGOS',
-                'cargo'      => 'ADMINISTRADOR DE PAGOS',
-                'usuario'    => 'admin_pagos',
+                'nombre'     => 'SUPERUSUARIO',
+                'cargo'      => 'ADMINISTRADOR',
+                'usuario'    => 'root',
                 'password'   => password_hash('123456', PASSWORD_DEFAULT),
                 'activo'     => 'SI',
                 'created_at' => $ahora,
                 'updated_at' => $ahora,
             ],
             [
-                'nombre'     => 'ENCARGADO DE TESORERÍA',
+                'nombre'     => 'PRESIDENTE DE LA APF',
+                'cargo'      => 'PRESIDENTE',
+                'usuario'    => 'presidente',
+                'password'   => password_hash('123456', PASSWORD_DEFAULT),
+                'activo'     => 'SI',
+                'created_at' => $ahora,
+                'updated_at' => $ahora,
+            ],
+
+            [
+                'nombre'     => 'TESORERO DE LA APF',
                 'cargo'      => 'TESORERO(A)',
                 'usuario'    => 'tesoreria',
                 'password'   => password_hash('123456', PASSWORD_DEFAULT),
@@ -31,6 +41,7 @@ class PagosSeeder extends Seeder
                 'created_at' => $ahora,
                 'updated_at' => $ahora,
             ],
+
             [
                 'nombre'     => 'AUXILIAR DE CAJA',
                 'cargo'      => 'CAJERO(A)',
