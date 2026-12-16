@@ -121,9 +121,23 @@ $estaCancelado = (($recibo->estatus ?? 'ACTIVO') === 'CANCELADO');
             border-top: 1px solid #e5e7eb;
             padding-top: 10px;
         }
+        .qr-box {
+            display: inline-block;
+            border: 1px solid #e5e7eb;
+            border-radius: 4px;
+            padding: 4px;
+            text-align: center;
+            background: #ffffff;
+        }
         .qr-img {
-            width: 78px;
-            height: 78px;
+            width: 96px;
+            height: 96px;
+            display: block;
+        }
+        .qr-caption {
+            font-size: 8px;
+            color: #6b7280;
+            margin-top: 2px;
         }
     </style>
 </head>
@@ -221,13 +235,16 @@ $estaCancelado = (($recibo->estatus ?? 'ACTIVO') === 'CANCELADO');
 
     <table class="footer-table">
         <tr>
-            <td class="muted">
+            <td class="muted" style="vertical-align: bottom;">
                 <div><strong>Atendió:</strong> <?= esc($recibo->cobrado_por ?? 'Tesorería Escolar') ?></div>
                 <div>Documento emitido electrónicamente por el Módulo de Control de Pagos.</div>
             </td>
             <?php if (!empty($qrBase64)): ?>
-                <td class="text-right" style="width: 90px;">
-                    <img src="<?= $qrBase64 ?>" alt="QR Recibo" class="qr-img">
+                <td class="text-right" style="width: 112px; vertical-align: bottom;">
+                    <div class="qr-box">
+                        <img src="<?= $qrBase64 ?>" alt="QR Recibo" class="qr-img">
+                        <div class="qr-caption">Verificación de recibo</div>
+                    </div>
                 </td>
             <?php endif; ?>
         </tr>

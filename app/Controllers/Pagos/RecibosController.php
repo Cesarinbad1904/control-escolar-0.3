@@ -2,6 +2,9 @@
 
 namespace App\Controllers\Pagos;
 
+// Incluir phpqrcode
+require_once APPPATH . 'ThirdParty/phpqrcode/qrlib.php'; 
+
 use App\Controllers\BaseController;
 use App\Models\CuentaAlumnoModel;
 use App\Models\EscuelaModel;
@@ -137,14 +140,12 @@ class RecibosController extends BaseController
     private function generarQrBase64(object $recibo): ?string
     {
         $qrLib = ROOTPATH . 'vendor/phpqrcode/qrlib.php';
-        if (!is_file($qrLib) || !class_exists('\QRcode')) {
-            if (is_file($qrLib)) {
-                require_once $qrLib;
-            }
+        if (!is_file($qrLib) && !class_exists('\QRcode')) {
+            return null;
         }
 
         if (!class_exists('\QRcode')) {
-            return null;
+            require_once $qrLib;
         }
 
         $qrDir = FCPATH . 'uploads/qr/';
@@ -152,11 +153,19 @@ class RecibosController extends BaseController
             mkdir($qrDir, 0775, true);
         }
 
-        $tempFile = $qrDir . 'recibo_' . $recibo->id_pago . '_' . uniqid() . '.png';
-        $estatus  = $recibo->estatus ?? 'ACTIVO';
-        $textoQr  = "FOLIO:{$recibo->folio}|CURP:{$recibo->curp}|MONTO:{$recibo->monto}|FECHA:{$recibo->fecha_pago}|ESTATUS:{$estatus}";
+        $limpiar = static fn($val): string => str_replace(["\r", "\n", "|"], ' ', trim((string) ($val ?? '')));
 
-        \QRcode::png($textoQr, $tempFile, QR_ECLEVEL_L, 3, 1);
+        $folio    = $limpiar($recibo->folio ?? '');
+        $estatus  = strtoupper($limpiar($recibo->estatus ?? 'ACTIVO'));
+        $monto    = number_format((float) ($recibo->monto ?? 0), 2, '.', '');
+        $fecha    = $limpiar($recibo->fecha_pago ?? '');
+        $curp     = $limpiar($recibo->curp ?? '');
+        $concepto = $limpiar($recibo->concepto_nombre ?? '');
+
+        $textoQr = "FOLIO:{$folio}|ESTATUS:{$estatus}|MONTO:{$monto}|FECHA:{$fecha}|CURP:{$curp}|CONCEPTO:{$concepto}";
+
+        $tempFile = $qrDir . 'recibo_' . (int) ($recibo->id_pago ?? 0) . '_' . uniqid() . '.png';
+        \QRcode::png($textoQr, $tempFile, QR_ECLEVEL_M, 3, 1);
 
         if (!is_file($tempFile)) {
             return null;
