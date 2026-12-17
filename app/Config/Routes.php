@@ -144,6 +144,10 @@ $routes->get('panel', 'DashboardController::index'); // Dashboard
     $routes->get('archivos', 'ArchivosController::index');
     $routes->get('archivos/descargar/(:num)', 'ArchivosController::descargar/$1');
     $routes->post('archivos/marcar-revisado/(:num)', 'ArchivosController::marcarRevisado/$1');
+
+
+    // Resumen de Pagos para Dirección Escolar (solo consulta, ciclo actual)
+    $routes->get('pagos', 'PagosResumenController::index');
   
 });
 

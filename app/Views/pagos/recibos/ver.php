@@ -16,13 +16,23 @@ $nombreAlumno = trim(
             Volver al alumno
         </a>
 
-        <div class="flex gap-2">
+        <div class="flex flex-wrap items-center gap-2">
             <button type="button" onclick="window.print()" class="btn btn-ghost btn-sm">
                 Imprimir
             </button>
             <a href="<?= base_url('pagos/recibo/' . $recibo->id_pago . '/pdf') ?>" target="_blank" class="btn btn-primary btn-sm">
                 Descargar / Ver PDF
             </a>
+
+            <?php if (($recibo->estatus ?? 'ACTIVO') !== 'CANCELADO'): ?>
+                <button
+                    type="button"
+                    class="btn btn-outline btn-error btn-sm"
+                    onclick="document.getElementById('modal_cancelar_recibo').showModal()"
+                >
+                    Cancelar recibo
+                </button>
+            <?php endif; ?>
         </div>
     </div>
 
@@ -118,7 +128,6 @@ $nombreAlumno = trim(
                 </div>
             <?php endif; ?>
 
-
             <?php if (($recibo->estatus ?? 'ACTIVO') === 'CANCELADO'): ?>
                 <div role="alert" class="alert alert-error text-sm">
                     <div>
@@ -126,12 +135,7 @@ $nombreAlumno = trim(
                         <p class="text-xs">Motivo: <?= esc($recibo->motivo_cancelacion ?? 'Sin especificar') ?></p>
                     </div>
                 </div>
-            <?php else: ?>
-                <button type="button" class="btn btn-outline btn-error btn-sm" onclick="document.getElementById('modal_cancelar_recibo').showModal()">
-                    Cancelar recibo
-                </button>
             <?php endif; ?>
-
 
             <div class="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-2 text-xs text-base-content/60 pt-3 border-t border-base-200">
                 <span>Atendió: <strong><?= esc($recibo->cobrado_por ?? 'Tesorería') ?></strong></span>
@@ -140,7 +144,6 @@ $nombreAlumno = trim(
         </div>
     </div>
 </div>
-
 
 <dialog id="modal_cancelar_recibo" class="modal">
     <div class="modal-box">
